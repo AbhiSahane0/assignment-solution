@@ -1,11 +1,8 @@
-"use no memo";
-
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import data from "@/app/_data/response1.json";
 import data2 from "@/app/_data/response2.json";
 import {
-  TransformedDataItem,
   DataStructure,
   SidebarItem,
   ExpandedState,
@@ -36,12 +33,14 @@ export const useEconomicMonitor = () => {
     return selectedCategory === "IMF" ? data2 : data;
   }, [selectedCategory]);
 
-  const displayData = useMemo<TransformedDataItem[]>(() => {
+  const displayData = useMemo(() => {
+    return transformData(activeData.frequent);
+  }, [activeData]);
+
+  useEffect(() => {
     setIsLoading(true);
-    const transformed = transformData(activeData.frequent);
-    // Simulate processing time for large datasets
-    setTimeout(() => setIsLoading(false), 100);
-    return transformed;
+    const timer = setTimeout(() => setIsLoading(false), 100);
+    return () => clearTimeout(timer);
   }, [activeData]);
 
   const sidebarItems = useMemo<SidebarItem[]>(() => {
