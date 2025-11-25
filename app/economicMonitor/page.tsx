@@ -16,7 +16,6 @@ import {
   BarChart3,
   Menu,
   X,
-  ChevronRight,
   CircleUser,
 } from "lucide-react";
 import { categoriesDropdownValues } from "@/app/_data/dropdownData";
@@ -32,10 +31,10 @@ export default function EconomicMonitor() {
     expandedCategories,
     expandedSubCategories,
     selectedCategory,
-    currentPage,
-    setCurrentPage,
-    currentRows,
-    totalPages,
+    isLoading,
+    parentRef,
+    rowVirtualizer,
+    displayData,
     sidebarItems,
     toggleCategory,
     toggleSubCategory,
@@ -255,7 +254,6 @@ export default function EconomicMonitor() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 space-y-3 sm:space-y-0">
             <div className="flex items-center space-x-2 sm:space-x-3">
-              {/* Mobile menu button */}
               <button
                 className="lg:hidden p-2 hover:bg-gray-100 rounded"
                 onClick={() => setSidebarOpen(true)}
@@ -299,126 +297,134 @@ export default function EconomicMonitor() {
             </div>
           </div>
 
-          {/* Table */}
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px]">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left">
+          {/* Loading State */}
+          {isLoading && (
+            <div className="flex justify-center items-center py-8">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-950"></div>
+            </div>
+          )}
+
+          {/* Virtualized Table */}
+          {!isLoading && (
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <div className="overflow-x-auto">
+                {/* Table Header */}
+                <div className="bg-gray-50 border-b border-gray-200">
+                  <div className="flex min-w-[640px]">
+                    <div className="flex-1 px-3 sm:px-4 py-2 sm:py-3">
                       <div className="font-semibold text-xs sm:text-sm text-gray-700">
                         New Releases{" "}
                         <span className="text-indigo-600">
-                          ({currentRows.length})
+                          ({displayData.length})
                         </span>
                       </div>
-                    </th>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold text-gray-700">
+                    </div>
+                    <div className="w-24 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-gray-700">
                       Frequency
-                    </th>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold text-gray-700">
+                    </div>
+                    <div className="w-24 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-gray-700">
                       Unit
-                    </th>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold text-gray-700">
+                    </div>
+                    <div className="w-32 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-gray-700">
                       Source
-                    </th>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold text-gray-700">
+                    </div>
+                    <div className="w-32 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-gray-700">
                       Coverage
-                    </th>
-                    <th className="px-3 sm:px-4 py-2 sm:py-3 text-left text-xs sm:text-sm font-semibold text-gray-700">
+                    </div>
+                    <div className="w-32 px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-semibold text-gray-700">
                       Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {currentRows.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="font-medium text-xs sm:text-sm text-gray-800 mb-1">
-                          {item.title}
-                        </div>
-                        <div className="text-xs text-blue-600">
-                          {item.category}
-                        </div>
-                      </td>
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="text-xs sm:text-sm text-gray-700">
-                          {item.frequency}
-                        </div>
-                      </td>
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="text-xs sm:text-sm text-gray-700">
-                          {item.unit}
-                        </div>
-                      </td>
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="text-xs sm:text-sm text-gray-700">
-                          {item.source}
-                        </div>
-                      </td>
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="flex flex-wrap gap-1">
-                          {item.coverage.map((letter, idx) => (
-                            <span
-                              key={idx}
-                              className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-xs font-medium ${getCoverageColor(
-                                letter
-                              )}`}
-                            >
-                              {letter}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="px-3 sm:px-4 py-3 sm:py-4">
-                        <div className="flex items-center space-x-1 sm:space-x-2">
-                          <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <Bookmark className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
-                          </button>
-                          <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <Download className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600 cursor-pointer" />
-                          </button>
-                          <button className="hidden sm:block p-1.5 hover:bg-gray-100 rounded">
-                            <Share2 className="w-4 h-4 text-gray-400 cursor-pointer" />
-                          </button>
-                          <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <MoreVertical className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="flex justify-between items-center mt-4 px-4 py-2">
-                <button
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((prev) => prev - 1)}
-                  className="px-3 py-1 bg-gray-100 rounded disabled:opacity-50 cursor-pointer hover:bg-blue-200 hover:text-blue-800"
-                >
-                  <div className="flex justify-center items-center ">
-                    <ChevronLeft className="w-5 h-5" />
-                    <p>Previous</p>
+                    </div>
                   </div>
-                </button>
+                </div>
 
-                <span className="text-sm text-gray-600">
-                  Page {currentPage} of {totalPages}
-                </span>
-
-                <button
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((prev) => prev + 1)}
-                  className="px-3 py-1 bg-gray-100 rounded disabled:opacity-50 cursor-pointer hover:bg-blue-200 hover:text-blue-800"
+                {/* Virtual Scrolling Container */}
+                <div
+                  ref={parentRef}
+                  className="overflow-auto"
+                  style={{ height: "600px" }}
                 >
-                  <div className="flex justify-center items-center ">
-                    <p>Next</p>
-                    <ChevronRight className="w-5 h-5" />
+                  <div
+                    style={{
+                      height: `${rowVirtualizer.getTotalSize()}px`,
+                      width: "100%",
+                      position: "relative",
+                    }}
+                  >
+                    {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                      const item = displayData[virtualRow.index];
+                      return (
+                        <div
+                          key={virtualRow.key}
+                          data-index={virtualRow.index}
+                          ref={rowVirtualizer.measureElement}
+                          className="absolute top-0 left-0 w-full border-b border-gray-200 hover:bg-gray-50"
+                          style={{
+                            transform: `translateY(${virtualRow.start}px)`,
+                          }}
+                        >
+                          <div className="flex min-w-[640px]">
+                            <div className="flex-1 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="font-medium text-xs sm:text-sm text-gray-800 mb-1">
+                                {item.title}
+                              </div>
+                              <div className="text-xs text-blue-600">
+                                {item.category}
+                              </div>
+                            </div>
+                            <div className="w-24 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="text-xs sm:text-sm text-gray-700">
+                                {item.frequency}
+                              </div>
+                            </div>
+                            <div className="w-24 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="text-xs sm:text-sm text-gray-700">
+                                {item.unit}
+                              </div>
+                            </div>
+                            <div className="w-32 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="text-xs sm:text-sm text-gray-700">
+                                {item.source}
+                              </div>
+                            </div>
+                            <div className="w-32 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="flex flex-wrap gap-1">
+                                {item.coverage.map((letter, idx) => (
+                                  <span
+                                    key={idx}
+                                    className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-xs font-medium ${getCoverageColor(
+                                      letter
+                                    )}`}
+                                  >
+                                    {letter}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="w-32 px-3 sm:px-4 py-3 sm:py-4">
+                              <div className="flex items-center space-x-1 sm:space-x-2">
+                                <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
+                                  <Bookmark className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
+                                </button>
+                                <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
+                                  <Download className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600 cursor-pointer" />
+                                </button>
+                                <button className="hidden sm:block p-1.5 hover:bg-gray-100 rounded">
+                                  <Share2 className="w-4 h-4 text-gray-400 cursor-pointer" />
+                                </button>
+                                <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
+                                  <MoreVertical className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>

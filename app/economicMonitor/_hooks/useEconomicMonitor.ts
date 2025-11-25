@@ -1,20 +1,20 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import data from "@/app/_data/response1.json";
 import data2 from "@/app/_data/response2.json";
 import {
-  TransformedDataItem,
   DataStructure,
   SidebarItem,
   ExpandedState,
 } from "@/app/_types/dataTypes";
 import { transformData, generateSidebarItems } from "@/app/_utils/helper";
-import { ROWSPERPAGE as rowsPerPage } from "@/app/_utils/constants";
 
 export const useEconomicMonitor = () => {
   // UI State
   const [selectedItems] = useState<number>(0);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false); // NEW
 
   // Category State
   const [expandedCategories, setExpandedCategories] = useState<ExpandedState>(
@@ -25,27 +25,35 @@ export const useEconomicMonitor = () => {
   const [selectedCategory, setSelectedCategory] =
     useState<string>("India & States");
 
-  // Pagination State
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  // Ref for virtual scrolling
+  const parentRef = useRef<HTMLDivElement>(null);
 
   // Data Processing
   const activeData = useMemo<DataStructure>(() => {
     return selectedCategory === "IMF" ? data2 : data;
   }, [selectedCategory]);
 
-  const displayData = useMemo<TransformedDataItem[]>(() => {
+  const displayData = useMemo(() => {
     return transformData(activeData.frequent);
+  }, [activeData]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 100);
+    return () => clearTimeout(timer);
   }, [activeData]);
 
   const sidebarItems = useMemo<SidebarItem[]>(() => {
     return generateSidebarItems(activeData.categories);
   }, [activeData]);
 
-  // Pagination Logic
-  const indexOfLastRow = currentPage * rowsPerPage;
-  const indexOfFirstRow = indexOfLastRow - rowsPerPage;
-  const currentRows = displayData.slice(indexOfFirstRow, indexOfLastRow);
-  const totalPages = Math.ceil(displayData.length / rowsPerPage);
+  // Virtual Scrolling Setup
+  const rowVirtualizer = useVirtualizer({
+    count: displayData.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 73,
+    overscan: 10,
+  });
 
   // Handlers
   const toggleCategory = (categoryName: string): void => {
@@ -63,8 +71,8 @@ export const useEconomicMonitor = () => {
   };
 
   const handleCategoryChange = (category: string): void => {
+    setIsLoading(true);
     setSelectedCategory(category);
-    setCurrentPage(1);
     setDropdownOpen(false);
   };
 
@@ -88,12 +96,14 @@ export const useEconomicMonitor = () => {
     expandedCategories,
     expandedSubCategories,
     selectedCategory,
-    currentPage,
-    setCurrentPage,
+    isLoading,
+
+    // Virtual Scrolling
+    parentRef,
+    rowVirtualizer,
 
     // Computed Values
-    currentRows,
-    totalPages,
+    displayData,
     sidebarItems,
 
     // Handlers
