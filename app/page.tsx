@@ -52,9 +52,9 @@ export default function SignInPage() {
               <input
                 type="text"
                 placeholder="Search for data and analytics"
-                className="w-full pl-10 pr-20 py-2 rounded bg-indigo-900 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                className="w-full pl-10 pr-20 py-2 rounded bg-white text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
               />
-              <button className="absolute right-2 top-1/2 transform -translate-y-1/2 px-3 py-1 text-sm text-indigo-300 hover:text-white cursor-pointer">
+              <button className="absolute right-2 top-1/2 transform -translate-y-1/2 px-3 py-1 text-sm text-indigo-300 hover:text-indigo-500 cursor-pointer">
                 Search
               </button>
             </div>

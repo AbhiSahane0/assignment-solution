@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   ChevronRight,
+  CircleUser,
 } from "lucide-react";
 import { categoriesDropdownValues } from "@/app/_data/dropdownData";
 import { useEconomicMonitor } from "@/app/economicMonitor/_hooks/useEconomicMonitor";
@@ -66,28 +67,33 @@ export default function EconomicMonitor() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
-                placeholder=""
+                placeholder="Search records..."
                 className="w-full pl-10 pr-4 py-2 rounded bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+              <button className="absolute right-2 top-1/2 transform -translate-y-1/2 px-3 py-1 text-sm text-indigo-300 hover:text-indigo-500 cursor-pointer">
+                Search
+              </button>
             </div>
           </div>
 
           {/* Navigation Links */}
           <div className="flex items-center space-x-4 lg:space-x-6 text-white text-sm">
-            <button className="flex items-center space-x-1 hover:text-gray-300">
+            <button className="flex items-center space-x-1 hover:text-gray-300 cursor-pointer">
               <span>Database</span>
               <ChevronDown className="w-3 h-3" />
             </button>
-            <button className="hidden md:flex items-center space-x-1 hover:text-gray-300">
+            <button className="hidden md:flex items-center space-x-1 hover:text-gray-300 cursor-pointer">
               <Calendar className="w-4 h-4" />
               <span>Calendar</span>
             </button>
-            <button className="hidden md:flex items-center space-x-1 hover:text-gray-300">
+            <button className="hidden md:flex items-center space-x-1 hover:text-gray-300 cursor-pointer">
               <HelpCircle className="w-4 h-4" />
               <span>Help</span>
             </button>
-            <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-              <div className="w-6 h-6 bg-indigo-200 rounded-full"></div>
+            <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center cursor-pointer">
+              <div className="w-6 h-6 bg-indigo-200 rounded-full">
+                <CircleUser className="text-purple-500" />
+              </div>
             </div>
           </div>
         </div>
@@ -257,7 +263,7 @@ export default function EconomicMonitor() {
                 <Menu className="w-5 h-5" />
               </button>
               <button className="hidden sm:block p-2 hover:bg-gray-100 rounded">
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-5 h-5 cursor-pointer" />
               </button>
               <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
                 Economic Monitor
@@ -266,27 +272,29 @@ export default function EconomicMonitor() {
 
             <div className="flex items-center space-x-1 sm:space-x-2 overflow-x-auto pb-2 sm:pb-0">
               <button className="p-2 hover:bg-gray-100 rounded shrink-0">
-                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 cursor-pointer" />
               </button>
               <button className="p-2 hover:bg-gray-100 rounded shrink-0">
-                <Bookmark className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <Bookmark className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 cursor-pointer" />
               </button>
               <button className="p-2 hover:bg-gray-100 rounded shrink-0">
-                <Filter className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <Filter className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 cursor-pointer" />
               </button>
               <div className="px-2 sm:px-3 py-1.5 sm:py-2 bg-gray-100 rounded text-xs sm:text-sm shrink-0">
                 Selected ({selectedItems})
               </div>
               <button className="p-2 hover:bg-gray-100 rounded shrink-0">
-                <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 cursor-pointer" />
               </button>
               <button className="hidden sm:block p-2 hover:bg-gray-100 rounded shrink-0">
-                <Share2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <Share2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 cursor-pointer" />
               </button>
               <button className="px-3 sm:px-4 py-1.5 sm:py-2 bg-indigo-950 text-white rounded flex items-center space-x-1 sm:space-x-2 text-xs sm:text-sm hover:bg-indigo-900 shrink-0">
-                <LineChart className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">View Graph</span>
-                <span className="sm:hidden">Graph</span>
+                <LineChart className="w-3 h-3 sm:w-4 sm:h-4 cursor-pointer" />
+                <span className="hidden sm:inline cursor-pointer">
+                  View Graph
+                </span>
+                <span className="sm:hidden cursor-pointer">Graph</span>
               </button>
             </div>
           </div>
@@ -365,16 +373,16 @@ export default function EconomicMonitor() {
                       <td className="px-3 sm:px-4 py-3 sm:py-4">
                         <div className="flex items-center space-x-1 sm:space-x-2">
                           <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <Bookmark className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
+                            <Bookmark className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
                           </button>
                           <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <Download className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600" />
+                            <Download className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600 cursor-pointer" />
                           </button>
                           <button className="hidden sm:block p-1.5 hover:bg-gray-100 rounded">
-                            <Share2 className="w-4 h-4 text-gray-400" />
+                            <Share2 className="w-4 h-4 text-gray-400 cursor-pointer" />
                           </button>
                           <button className="p-1 sm:p-1.5 hover:bg-gray-100 rounded">
-                            <MoreVertical className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" />
+                            <MoreVertical className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 cursor-pointer" />
                           </button>
                         </div>
                       </td>
